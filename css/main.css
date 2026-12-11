@@ -27,6 +27,7 @@ nav a:hover, .inline-link:hover, footer a:hover { color: var(--green); }
 .nav-resume { border: 1px solid #b9c3ba; border-radius: 3px; padding: 12px 17px; font-size: 11px; font-weight: 700; }
 .nav-resume span { margin-left: 14px; }
 .hero { position: relative; min-height: 690px; display: grid; grid-template-columns: 1.06fr .94fr; align-items: center; gap: 50px; padding-top: 54px; padding-bottom: 100px; }
+.hero::after { content: ""; display: block; min-height: 430px; border: 1px solid #d5e0d2; border-radius: 6px; background: radial-gradient(circle at center, #78977d 0 16%, transparent 16.3%), radial-gradient(circle at center, transparent 0 27%, #aabfab 27.1% 27.35%, transparent 27.5% 37%, #b8cbb7 37.1% 37.35%, transparent 37.5%), linear-gradient(#d2dfd1 1px, transparent 1px), linear-gradient(90deg, #d2dfd1 1px, transparent 1px), linear-gradient(135deg, #eaf0e7, #dce7da); background-size: auto, auto, 44px 44px, 44px 44px, auto; }
 .eyebrow, .kicker, .section-heading, .hero-meta, .hero-bottom, .visual-top, .project-type, .company, .experience-date, .tags, .art-label, footer, .skills-list strong { font-size: 10px; font-weight: 700; letter-spacing: .12em; }
 .eyebrow { color: #52665a; display: flex; align-items: center; gap: 10px; }
 .status-dot, .label-dot { display: inline-block; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: #81a98a; }
@@ -40,7 +41,7 @@ h1 span, h2 span { color: var(--green); }
 .button-dark:hover { background: #4a6e53; }
 .text-link, .inline-link { font-size: 12px; font-weight: 700; }
 .text-link span, .inline-link span { margin-left: 10px; }
-.hero-meta { margin-top: 80px; display: flex; align-items: center; gap: 15px; color: #8a948d; font-size: 9px; }
+.hero-meta { margin-top: 28px; display: flex; align-items: center; gap: 15px; color: #718276; font-size: 9px; line-height: 1.8; }
 .meta-line { width: 28px; height: 1px; background: #b7c1b7; }
 .hero-art { position: relative; height: 440px; overflow: hidden; background: #e4e9df; }
 .art-grid { position: absolute; inset: 0; opacity: .48; background-image: linear-gradient(#cfd9cb 1px, transparent 1px), linear-gradient(90deg, #cfd9cb 1px, transparent 1px); background-size: 44px 44px; }
@@ -66,6 +67,7 @@ h1 span, h2 span { color: var(--green); }
 .section-side { white-space: nowrap; }
 .about { background: #eeefe9; }
 .about-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 75px; }
+.about-headshot { display: block; width: min(250px, 100%); height: auto; margin-top: 30px; border-radius: 6px; }
 h2 { font-size: clamp(39px, 4vw, 57px); line-height: 1.16; letter-spacing: -.065em; font-weight: 700; }
 .about-copy { max-width: 510px; }
 .about-copy p, .section-intro > p, .beyond-title > p:last-child { color: #6c776f; font-size: 15px; line-height: 1.85; }
@@ -92,7 +94,7 @@ h2 { font-size: clamp(39px, 4vw, 57px); line-height: 1.16; letter-spacing: -.065
 .row-arrow { color: #a4b2a5; }
 .projects { background: #eff1eb; }
 .project-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; }
-.project-card { background: #fafbf8; }
+.project-card { overflow: hidden; border: 1px solid #dce4da; border-radius: 6px; background: #fafbf8; }
 .experience-row, .project-card { position: relative; }
 .detail-trigger { margin-top: 20px; padding: 0; border: 0; background: none; color: #52745a; font: 700 11px "DM Sans", sans-serif; cursor: pointer; }
 .detail-trigger span { margin-left: 6px; }
@@ -136,12 +138,14 @@ h2 { font-size: clamp(39px, 4vw, 57px); line-height: 1.16; letter-spacing: -.065
 .risk-caption span { font: 700 8px "DM Sans", sans-serif; letter-spacing: .1em; }
 .project-content { padding: 30px; }
 .project-content > p:not(.project-type) { min-height: 70px; }
-.beyond-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 80px; }
+.beyond-grid { margin-top: 65px; }
+.beyond-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .beyond-title > p:last-child { max-width: 390px; margin-top: 25px; }
-.beyond-list article { display: grid; grid-template-columns: 35px 1fr; gap: 20px; padding: 0 0 27px; margin-bottom: 27px; border-bottom: 1px solid var(--line); }
-.beyond-list article > span { color: #9bab9e; font-size: 10px; }
+.beyond-list article { display: grid; grid-template-columns: 35px 1fr; align-content: start; gap: 20px; padding: 30px; border: 1px solid #dce4da; border-radius: 6px; background: #f0f3ed; }
+.beyond-list article > span { color: #78937d; font-size: 10px; }
 .beyond-list h3 { margin-top: 0; font-size: 17px; }
 .beyond-list p { margin-top: 9px; }
+.beyond-list p + h3 { margin-top: 24px; }
 .beyond-list .leadership-date { margin: 0 0 10px; color: #668c6e; font-size: 9px; font-weight: 700; letter-spacing: .1em; }
 .skills-section { padding: 75px 0; background: #e7ece4; }
 .skills-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
@@ -176,6 +180,7 @@ footer div { display: flex; gap: 22px; }
   nav { gap: 18px; }
   .brand-name { display: none; }
   .hero { grid-template-columns: 1fr 1fr; min-height: 600px; gap: 25px; }
+  .hero::after { min-height: 340px; }
   h1 { font-size: clamp(45px, 7vw, 62px); }
   .hero-art { height: 340px; }
   .orbit-one { width: 240px; height: 240px; top: 50px; left: calc(50% - 120px); }
@@ -193,9 +198,10 @@ footer div { display: flex; gap: 22px; }
   nav { order: 3; width: 100%; justify-content: space-between; gap: 8px; padding-top: 4px; font-size: 11px; }
   .nav-resume { padding: 9px 12px; }
   .hero { display: flex; flex-direction: column; align-items: stretch; gap: 36px; padding-top: 65px; padding-bottom: 90px; }
+  .hero::after { min-height: 220px; }
   h1 { font-size: clamp(49px, 12vw, 68px); }
   .hero-intro { font-size: 15px; }
-  .hero-meta { margin-top: 45px; font-size: 8px; }
+  .hero-meta { margin-top: 24px; font-size: 8px; }
   .hero-art { height: 300px; }
   .orbit-one { top: 30px; }.orbit-two { top: 50px; }.art-center { top: 75px; }
   .section { padding: 75px 0; }
@@ -216,6 +222,8 @@ footer div { display: flex; gap: 22px; }
   .detail-dialog { padding: 25px; }
   .project-content > p:not(.project-type) { min-height: 0; }
   .beyond-grid { margin-top: 55px; }
+  .beyond-list { grid-template-columns: 1fr; gap: 16px; }
+  .beyond-list article { padding: 24px; }
   .skills-layout { margin-top: 0; }
   .skills-list p { grid-template-columns: 105px 1fr; gap: 10px; }
   .contact { padding-bottom: 0; }
