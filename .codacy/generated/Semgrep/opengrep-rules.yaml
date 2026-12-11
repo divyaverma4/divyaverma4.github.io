@@ -1,0 +1,1679 @@
+rules:
+  - id: generic.secrets.security.detected-onfido-live-api-token.detected-onfido-live-api-token
+    pattern-regex: (?:api_live(?:_[a-zA-Z]{2})?\.[a-zA-Z0-9-_]{11}\.[-_a-zA-Z0-9]{32})
+    languages:
+      - regex
+    message: Onfido live API Token detected
+    severity: ERROR
+    metadata:
+      cwe:
+        - "CWE-798: Use of Hard-coded Credentials"
+      category: security
+      technology:
+        - secrets
+        - onfido
+      confidence: HIGH
+      references:
+        - https://documentation.onfido.com/api/latest/#api-tokens
+      subcategory:
+        - audit
+      likelihood: HIGH
+      impact: HIGH
+  - id: generic.secrets.security.detected-stripe-restricted-api-key.detected-stripe-restricted-api-key
+    pattern-regex: rk_live_[0-9a-zA-Z]{24}
+    languages:
+      - regex
+    message: Stripe Restricted API Key detected
+    severity: ERROR
+    metadata:
+      cwe:
+        - "CWE-798: Use of Hard-coded Credentials"
+      source-rule-url: https://github.com/dxa4481/truffleHogRegexes/blob/master/truffleHogRegexes/regexes.json
+      category: security
+      technology:
+        - secrets
+        - stripe
+      confidence: MEDIUM
+      owasp:
+        - A07:2021 - Identification and Authentication Failures
+      references:
+        - https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures
+      cwe2022-top25: true
+      cwe2021-top25: true
+      subcategory:
+        - audit
+      likelihood: LOW
+      impact: LOW
+  - id: generic.secrets.security.detected-username-and-password-in-uri.detected-username-and-password-in-uri
+    patterns:
+      - pattern: $PROTOCOL://$...USERNAME:$...PASSWORD@$END
+      - metavariable-regex:
+          metavariable: $...USERNAME
+          regex: \A({?)([A-Za-z])([A-Za-z0-9_-]){5,31}(}?)\Z
+      - metavariable-regex:
+          metavariable: $...PASSWORD
+          regex: (?!.*[\s])(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~]){6,32}
+      - metavariable-regex:
+          metavariable: $PROTOCOL
+          regex: (.*http.*)|(.*sql.*)|(.*ftp.*)|(.*smtp.*)
+    languages:
+      - generic
+    message: Username and password in URI detected
+    severity: ERROR
+    metadata:
+      owasp:
+        - A07:2021 - Identification and Authentication Failures
+      cwe:
+        - "CWE-798: Use of Hard-coded Credentials"
+      references:
+        - https://github.com/grab/secret-scanner/blob/master/scanner/signatures/pattern.go
+      category: security
+      technology:
+        - secrets
+      confidence: MEDIUM
+      license: Commons Clause License Condition v1.0[LGPL-2.1-only]
+      cwe2022-top25: true
+      cwe2021-top25: true
+      subcategory:
+        - vuln
+      likelihood: MEDIUM
+      impact: MEDIUM
+  - id: generic.secrets.security.google-maps-apikeyleak.google-maps-apikeyleak
+    patterns:
+      - pattern-regex: ^(AIza[0-9A-Za-z_-]{35}(?!\S))$
+    message: Detects potential Google Maps API keys in code
+    languages:
+      - generic
+    severity: WARNING
+    metadata:
+      description: Detects potential Google Maps API keys in code
+      severity: MEDIUM
+      category: security
+      confidence: MEDIUM
+      impact: HIGH
+      likelihood: MEDIUM
+      subcategory:
+        - audit
+      owasp:
+        - A3:2017 Sensitive Data Exposure
+      references:
+        - https://ozguralp.medium.com/unauthorized-google-maps-api-key-usage-cases-and-why-you-need-to-care-1ccb28bf21e
+      cwe:
+        - "CWE-538: Insertion of Sensitive Information into
+          Externally-Accessible File or Directory"
+      technology:
+        - Google Maps
+  - id: javascript.argon2.security.unsafe-argon2-config.unsafe-argon2-config
+    message: Prefer Argon2id where possible. Per RFC9016, section 4 IETF recommends
+      selecting Argon2id unless you can guarantee an adversary has no direct
+      access to the computing environment.
+    metadata:
+      references:
+        - https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+        - https://eprint.iacr.org/2016/759.pdf
+        - https://www.cs.tau.ac.il/~tromer/papers/cache-joc-20090619.pdf
+        - https://datatracker.ietf.org/doc/html/rfc9106#section-4
+      category: security
+      cwe:
+        - "CWE-916: Use of Password Hash With Insufficient Computational Effort"
+      technology:
+        - argon2
+        - cryptography
+      owasp:
+        - A02:2021 - Cryptographic Failures
+      subcategory:
+        - vuln
+      impact: LOW
+      likelihood: HIGH
+      confidence: MEDIUM
+    languages:
+      - javascript
+      - typescript
+    severity: WARNING
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              $ARGON = require('argon2');
+              ...
+          - pattern: |
+              {type: ...}
+    pattern-sinks:
+      - patterns:
+          - pattern: |
+              $Y
+          - pattern-inside: |
+              $ARGON.hash(...,$Y)
+    pattern-sanitizers:
+      - patterns:
+          - pattern: |
+              {type: $ARGON.argon2id}
+              ...
+  - id: javascript.browser.security.open-redirect.js-open-redirect
+    message: The application accepts potentially user-controlled input `$PROP` which
+      can control the location of the current window context. This can lead two
+      types of vulnerabilities open-redirection and Cross-Site-Scripting (XSS)
+      with JavaScript URIs. It is recommended to validate user-controllable
+      input before allowing it to control the redirection.
+    options:
+      interfile: true
+    metadata:
+      interfile: true
+      cwe:
+        - "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+      owasp:
+        - A01:2021 - Broken Access Control
+      asvs:
+        section: V5 Validation, Sanitization and Encoding
+        control_id: 5.5.1 Insecue Redirect
+        control_url: https://github.com/OWASP/ASVS/blob/master/4.0/en/0x13-V5-Validation-Sanitization-Encoding.md#v51-input-validation
+        version: "4"
+      category: security
+      confidence: HIGH
+      references:
+        - https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html
+      technology:
+        - browser
+      license: Commons Clause License Condition v1.0[LGPL-2.1-only]
+      subcategory:
+        - vuln
+      likelihood: HIGH
+      impact: MEDIUM
+    languages:
+      - javascript
+      - typescript
+    severity: WARNING
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: >
+                  $PROP = new URLSearchParams($WINDOW. ...
+                  .location.search).get('...')
+
+                  ...
+              - pattern-inside: |
+                  $PROP = new URLSearchParams(location.search).get('...')
+                  ...
+              - pattern-inside: >
+                  $PROP = new URLSearchParams($WINDOW. ...
+                  .location.hash.substring(1)).get('...')
+
+                  ...
+              - pattern-inside: >
+                  $PROP = new
+                  URLSearchParams(location.hash.substring(1)).get('...')
+
+                  ...
+          - pattern: $PROP
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $PROPS = new URLSearchParams($WINDOW. ... .location.search)
+                  ...
+              - pattern-inside: |
+                  $PROPS = new URLSearchParams(location.search)
+                  ...
+              - pattern-inside: >
+                  $PROPS = new URLSearchParams($WINDOW. ...
+                  .location.hash.substring(1))
+
+                  ...
+              - pattern-inside: |
+                  $PROPS = new URLSearchParams(location.hash.substring(1))
+                  ...
+          - pattern: $PROPS.get('...')
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $PROPS = new URL($WINDOW. ... .location.href)
+                  ...
+              - pattern-inside: |
+                  $PROPS = new URL(location.href)
+                  ...
+          - pattern: $PROPS.searchParams.get('...')
+      - patterns:
+          - pattern-either:
+              - pattern-inside: >
+                  $PROPS = new URL($WINDOW. ...
+                  .location.href).searchParams.get('...')
+
+                  ...
+              - pattern-inside: |
+                  $PROPS = new URL(location.href).searchParams.get('...')
+                  ...
+          - pattern: $PROPS
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: location.href = $SINK
+              - pattern: $THIS. ... .location.href = $SINK
+              - pattern: location.replace($SINK)
+              - pattern: $THIS. ... .location.replace($SINK)
+              - pattern: location = $SINK
+              - pattern: $WINDOW. ... .location = $SINK
+          - focus-metavariable: $SINK
+          - metavariable-pattern:
+              patterns:
+                - pattern-not: |
+                    "..." + $VALUE
+                - pattern-not: |
+                    `...${$VALUE}`
+              metavariable: $SINK
+  - id: javascript.browser.security.raw-html-concat.raw-html-concat
+    message: User controlled data in a HTML string may result in XSS
+    metadata:
+      cwe:
+        - "CWE-79: Improper Neutralization of Input During Web Page Generation
+          ('Cross-site Scripting')"
+      owasp:
+        - A07:2017 - Cross-Site Scripting (XSS)
+        - A03:2021 - Injection
+      references:
+        - https://owasp.org/www-community/attacks/xss/
+      category: security
+      technology:
+        - browser
+      license: Commons Clause License Condition v1.0[LGPL-2.1-only]
+      cwe2022-top25: true
+      cwe2021-top25: true
+      subcategory:
+        - vuln
+      likelihood: MEDIUM
+      impact: MEDIUM
+      confidence: MEDIUM
+    languages:
+      - javascript
+      - typescript
+    severity: WARNING
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: location.href
+              - pattern: location.hash
+              - pattern: location.search
+              - pattern: $WINDOW. ... .location.href
+              - pattern: $WINDOW. ... .location.hash
+              - pattern: $WINDOW. ... .location.search
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: $STRING + $EXPR
+                  - pattern-not: $STRING + "..."
+                  - metavariable-pattern:
+                      patterns:
+                        - pattern: <$TAG ...
+                        - pattern-not: <$TAG ...>...</$TAG>...
+                      metavariable: $STRING
+                      language: generic
+              - patterns:
+                  - pattern: $EXPR + $STRING
+                  - pattern-not: '"..." + $STRING'
+                  - metavariable-pattern:
+                      patterns:
+                        - pattern: ... </$TAG
+                      metavariable: $STRING
+                      language: generic
+              - patterns:
+                  - pattern: "[..., $STRING, ...].join(...)"
+                  - metavariable-pattern:
+                      patterns:
+                        - pattern: <$TAG ...
+                      metavariable: $STRING
+                      language: generic
+              - patterns:
+                  - pattern: "[..., $STRING, ...].join(...)"
+                  - metavariable-pattern:
+                      patterns:
+                        - pattern: ... </$TAG
+                      metavariable: $STRING
+                      language: generic
+              - patterns:
+                  - pattern: $VAR += $STRING
+                  - metavariable-pattern:
+                      patterns:
+                        - pattern: <$TAG ...
+                      metavariable: $STRING
+                      language: generic
+              - patterns:
+                  - pattern: $VAR += $STRING
+                  - metavariable-pattern:
+                      patterns:
+                        - pattern: ... </$TAG
+                      metavariable: $STRING
+                      language: generic
+    pattern-sanitizers:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  import $S from "underscore.string"
+                  ...
+              - pattern-inside: |
+                  import * as $S from "underscore.string"
+                  ...
+              - pattern-inside: |
+                  import $S from "underscore.string"
+                  ...
+              - pattern-inside: |
+                  $S = require("underscore.string")
+                  ...
+          - pattern-either:
+              - pattern: $S.escapeHTML(...)
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  import $S from "dompurify"
+                  ...
+              - pattern-inside: |
+                  import { ..., $S,... } from "dompurify"
+                  ...
+              - pattern-inside: |
+                  import * as $S from "dompurify"
+                  ...
+              - pattern-inside: |
+                  $S = require("dompurify")
+                  ...
+              - pattern-inside: |
+                  import $S from "isomorphic-dompurify"
+                  ...
+              - pattern-inside: |
+                  import * as $S from "isomorphic-dompurify"
+                  ...
+              - pattern-inside: |
+                  $S = require("isomorphic-dompurify")
+                  ...
+          - pattern-either:
+              - patterns:
+                  - pattern-inside: |
+                      $VALUE = $S(...)
+                      ...
+                  - pattern: $VALUE.sanitize(...)
+              - patterns:
+                  - pattern-inside: |
+                      $VALUE = $S.sanitize
+                      ...
+                  - pattern: $S(...)
+              - pattern: $S.sanitize(...)
+              - pattern: $S(...)
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  import $S from 'xss';
+                  ...
+              - pattern-inside: |
+                  import * as $S from 'xss';
+                  ...
+              - pattern-inside: |
+                  $S = require("xss")
+                  ...
+          - pattern: $S(...)
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  import $S from 'sanitize-html';
+                  ...
+              - pattern-inside: |
+                  import * as $S from "sanitize-html";
+                  ...
+              - pattern-inside: |
+                  $S = require("sanitize-html")
+                  ...
+          - pattern: $S(...)
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $S = new Remarkable()
+                  ...
+          - pattern: $S.render(...)
+  - id: javascript.browser.security.wildcard-postmessage-configuration.wildcard-postmessage-configuration
+    message: The target origin of the window.postMessage() API is set to "*". This
+      could allow for information disclosure due to the possibility of any
+      origin allowed to receive the message.
+    metadata:
+      owasp:
+        - A08:2021 - Software and Data Integrity Failures
+      cwe:
+        - "CWE-345: Insufficient Verification of Data Authenticity"
+      category: security
+      technology:
+        - browser
+      subcategory:
+        - audit
+      likelihood: HIGH
+      impact: MEDIUM
+      confidence: MEDIUM
+      references:
+        - https://owasp.org/Top10/A08_2021-Software_and_Data_Integrity_Failures
+    languages:
+      - javascript
+      - typescript
+    severity: WARNING
+    pattern: $OBJECT.postMessage(...,'*')
+  - id: javascript.chrome-remote-interface.security.audit.chrome-remote-interface-compilescript-injection.chrome-remote-interface-compilescript-injection
+    message: If unverified user data can reach the `compileScript` method it can
+      result in Server-Side Request Forgery vulnerabilities
+    metadata:
+      owasp:
+        - A10:2021 - Server-Side Request Forgery (SSRF)
+      cwe:
+        - "CWE-918: Server-Side Request Forgery (SSRF)"
+      category: security
+      technology:
+        - chrome-remote-interface
+      references:
+        - https://github.com/cyrus-and/chrome-remote-interface
+      cwe2022-top25: true
+      cwe2021-top25: true
+      subcategory:
+        - vuln
+      likelihood: MEDIUM
+      impact: MEDIUM
+      confidence: MEDIUM
+    languages:
+      - javascript
+      - typescript
+    severity: WARNING
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-inside: function ... (..., $ARG,...) {...}
+          - focus-metavariable: $ARG
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  require('chrome-remote-interface');
+                  ...
+              - pattern-inside: |
+                  import 'chrome-remote-interface';
+                  ...
+          - pattern-either:
+              - pattern: |
+                  $RUNTIME.compileScript({expression: $SINK},...)
+              - pattern: |
+                  $RUNTIME.evaluate({expression: $SINK},...)
+              - pattern: |
+                  $PAGE.navigate({url: $SINK},...)
+              - pattern: |
+                  $RUNTIME.printToPDF({headerTemplate: $SINK},...)
+              - pattern: |
+                  $RUNTIME.printToPDF({footerTemplate: $SINK},...)
+              - pattern: |
+                  $PAGE.setDocumentContent({html: $SINK},...)
+          - focus-metavariable: $SINK
+  - id: javascript.deno.security.audit.deno-dangerous-run.deno-dangerous-run
+    message: Detected non-literal calls to Deno.run(). This could lead to a command
+      injection vulnerability.
+    metadata:
+      cwe:
+        - "CWE-78: Improper Neutralization of Special Elements used in an OS
+          Command ('OS Command Injection')"
+      owasp:
+        - A01:2017 - Injection
+        - A03:2021 - Injection
+      category: security
+      technology:
+        - deno
+      references:
+        - https://deno.land/manual/examples/subprocess#simple-example
+      cwe2022-top25: true
+      cwe2021-top25: true
+      subcategory:
+        - vuln
+      likelihood: LOW
+      impact: HIGH
+      confidence: MEDIUM
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-inside: function ... (..., $ARG,...) {...}
+          - focus-metavariable: $ARG
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  Deno.run({cmd: [$INPUT,...]},...)
+              - pattern: >
+                  Deno.run({cmd:
+                  ["=~/(sh|bash|ksh|csh|tcsh|zsh)/","-c",$INPUT,...]},...)
+              - patterns:
+                  - pattern: |
+                      Deno.run({cmd: [$CMD,"-c",$INPUT,...]},...)
+                  - pattern-inside: |
+                      $CMD = "=~/(sh|bash|ksh|csh|tcsh|zsh)/"
+                      ...
+          - focus-metavariable: $INPUT
+  - id: javascript.intercom.security.audit.intercom-settings-user-identifier-without-user-hash.intercom-settings-user-identifier-without-user-hash
+    patterns:
+      - pattern-either:
+          - pattern: |
+              window.intercomSettings = {..., email: $EMAIL, ...};
+          - pattern: |
+              window.intercomSettings = {..., user_id: $USER_ID, ...};
+          - pattern: |
+              Intercom('boot', {..., email: $EMAIL, ...});
+          - pattern: |
+              Intercom('boot', {..., user_id: $USER_ID, ...});
+          - pattern: |
+              $VAR = {..., email: $EMAIL, ...};
+              ...
+              Intercom('boot', $VAR);
+          - pattern: |
+              $VAR = {..., user_id: $EMAIL, ...};
+              ...
+              Intercom('boot', $VAR);
+      - pattern-not: |
+          window.intercomSettings = {..., user_hash: $USER_HASH, ...};
+      - pattern-not: |
+          Intercom('boot', {..., user_hash: $USER_HASH, ...});
+      - pattern-not: |
+          $VAR = {..., user_hash: $USER_HASH, ...};
+          ...
+          Intercom('boot', $VAR);
+    message: Found an initialization of the Intercom Messenger that identifies a
+      User, but does not specify a `user_hash`. This configuration allows users
+      to impersonate one another. See the Intercom Identity Verification docs
+      for more context
+      https://www.intercom.com/help/en/articles/183-set-up-identity-verification-for-web-and-mobile
+    languages:
+      - js
+    severity: WARNING
+    metadata:
+      category: security
+      subcategory:
+        - audit
+      cwe:
+        - "CWE-287: Improper Authentication"
+      confidence: MEDIUM
+      likelihood: MEDIUM
+      impact: HIGH
+      technology:
+        - intercom
+      references:
+        - https://www.intercom.com/help/en/articles/183-set-up-identity-verification-for-web-and-mobile
+  - id: javascript.jose.security.jwt-hardcode.hardcoded-jwt-secret
+    message: A hard-coded credential was detected. It is not recommended to store
+      credentials in source-code, as this risks secrets being leaked and used by
+      either an internal or external malicious adversary. It is recommended to
+      use environment variables to securely provide credentials or retrieve
+      credentials from a secure vault or HSM (Hardware Security Module).
+    metadata:
+      interfile: true
+      cwe:
+        - "CWE-798: Use of Hard-coded Credentials"
+      references:
+        - https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+      owasp:
+        - A07:2021 - Identification and Authentication Failures
+      asvs:
+        section: "V3: Session Management Verification Requirements"
+        control_id: 3.5.2 Static API keys or secret
+        control_url: https://github.com/OWASP/ASVS/blob/master/4.0/en/0x12-V3-Session-management.md#v35-token-based-session-management
+        version: "4"
+      category: security
+      technology:
+        - jose
+        - jwt
+        - secrets
+      cwe2022-top25: true
+      cwe2021-top25: true
+      subcategory:
+        - vuln
+      likelihood: HIGH
+      impact: MEDIUM
+      confidence: HIGH
+    languages:
+      - javascript
+      - typescript
+    severity: WARNING
+    patterns:
+      - pattern-inside: |
+          $JOSE = require("jose");
+          ...
+      - pattern-either:
+          - pattern-inside: |
+              var {JWT} = $JOSE;
+              ...
+          - pattern-inside: |
+              var {JWK, JWT} = $JOSE;
+              ...
+          - pattern-inside: |
+              const {JWT} = $JOSE;
+              ...
+          - pattern-inside: |
+              const {JWK, JWT} = $JOSE;
+              ...
+          - pattern-inside: |
+              let {JWT} = $JOSE;
+              ...
+          - pattern-inside: |
+              let {JWK, JWT} = $JOSE;
+              ...
+      - pattern-either:
+          - pattern: |
+              JWT.verify($P, "...", ...);
+          - pattern: |
+              JWT.sign($P, "...", ...);
+          - pattern: |
+              JWT.verify($P, JWK.asKey("..."), ...);
+          - pattern: |
+              $JWT.sign($P, JWK.asKey("..."), ...);
+    options:
+      symbolic_propagation: true
+      interfile: true
+  - id: javascript.jose.security.jwt-none-alg.jwt-none-alg
+    message: Detected use of the 'none' algorithm in a JWT token. The 'none'
+      algorithm assumes the integrity of the token has already been verified.
+      This would allow a malicious actor to forge a JWT token that will
+      automatically be verified. Do not explicitly use the 'none' algorithm.
+      Instead, use an algorithm such as 'HS256'.
+    metadata:
+      cwe:
+        - "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+      owasp:
+        - A03:2017 - Sensitive Data Exposure
+        - A02:2021 - Cryptographic Failures
+      source-rule-url: https://semgrep.dev/blog/2020/hardcoded-secrets-unverified-tokens-and-other-common-jwt-mistakes/
+      asvs:
+        section: "V3: Session Management Verification Requirements"
+        control_id: 3.5.3 Insecue Stateless Session Tokens
+        control_url: https://github.com/OWASP/ASVS/blob/master/4.0/en/0x12-V3-Session-management.md#v35-token-based-session-management
+        version: "4"
+      category: security
+      technology:
+        - jose
+        - jwt
+      subcategory:
+        - vuln
+      likelihood: HIGH
+      impact: MEDIUM
+      confidence: HIGH
+      references:
+        - https://owasp.org/Top10/A02_2021-Cryptographic_Failures
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    pattern-either:
+      - pattern: |
+          var $JOSE = require("jose");
+          ...
+          var { JWK, JWT } = $JOSE;
+          ...
+          var $T = JWT.verify($P, JWK.None,...);
+      - pattern: |
+          var $JOSE = require("jose");
+          ...
+          var { JWK, JWT } = $JOSE;
+          ...
+          $T = JWT.verify($P, JWK.None,...);
+      - pattern: |
+          var $JOSE = require("jose");
+          ...
+          var { JWK, JWT } = $JOSE;
+          ...
+          JWT.verify($P, JWK.None,...);
+  - id: javascript.jsonwebtoken.security.jwt-hardcode.hardcoded-jwt-secret
+    message: A hard-coded credential was detected. It is not recommended to store
+      credentials in source-code, as this risks secrets being leaked and used by
+      either an internal or external malicious adversary. It is recommended to
+      use environment variables to securely provide credentials or retrieve
+      credentials from a secure vault or HSM (Hardware Security Module).
+    metadata:
+      cwe:
+        - "CWE-798: Use of Hard-coded Credentials"
+      references:
+        - https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+      owasp:
+        - A07:2021 - Identification and Authentication Failures
+      asvs:
+        section: "V3: Session Management Verification Requirements"
+        control_id: 3.5.2 Static API keys or secret
+        control_url: https://github.com/OWASP/ASVS/blob/master/4.0/en/0x12-V3-Session-management.md#v35-token-based-session-management
+        version: "4"
+      category: security
+      technology:
+        - jwt
+        - javascript
+        - secrets
+      cwe2022-top25: true
+      cwe2021-top25: true
+      subcategory:
+        - vuln
+      likelihood: HIGH
+      impact: MEDIUM
+      confidence: HIGH
+    languages:
+      - javascript
+      - typescript
+    severity: WARNING
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern: |
+              $X = '...'
+          - pattern: |
+              $X = '$Y'
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $JWT.sign($DATA,"...",...);
+              - pattern-inside: |
+                  $JWT.verify($DATA,"...",...);
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $JWT = require("jsonwebtoken")
+                  ...
+              - pattern-inside: |
+                  import $JWT from "jsonwebtoken"
+                  ...
+              - pattern-inside: |
+                  import * as $JWT from "jsonwebtoken"
+                  ...
+              - pattern-inside: |
+                  import {...,$JWT,...} from "jsonwebtoken"
+                  ...
+          - pattern-either:
+              - pattern-inside: |
+                  $JWT.sign($DATA,$VALUE,...);
+              - pattern-inside: |
+                  $JWT.verify($DATA,$VALUE,...);
+          - focus-metavariable: $VALUE
+  - id: javascript.jsonwebtoken.security.jwt-none-alg.jwt-none-alg
+    message: Detected use of the 'none' algorithm in a JWT token. The 'none'
+      algorithm assumes the integrity of the token has already been verified.
+      This would allow a malicious actor to forge a JWT token that will
+      automatically be verified. Do not explicitly use the 'none' algorithm.
+      Instead, use an algorithm such as 'HS256'.
+    metadata:
+      cwe:
+        - "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+      owasp:
+        - A03:2017 - Sensitive Data Exposure
+        - A02:2021 - Cryptographic Failures
+      source-rule-url: https://semgrep.dev/blog/2020/hardcoded-secrets-unverified-tokens-and-other-common-jwt-mistakes/
+      asvs:
+        section: "V3: Session Management Verification Requirements"
+        control_id: 3.5.3 Insecue Stateless Session Tokens
+        control_url: https://github.com/OWASP/ASVS/blob/master/4.0/en/0x12-V3-Session-management.md#v35-token-based-session-management
+        version: "4"
+      category: security
+      technology:
+        - jwt
+      subcategory:
+        - vuln
+      likelihood: MEDIUM
+      impact: HIGH
+      confidence: MEDIUM
+      references:
+        - https://owasp.org/Top10/A02_2021-Cryptographic_Failures
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    patterns:
+      - pattern-inside: |
+          $JWT = require("jsonwebtoken");
+          ...
+      - pattern: $JWT.verify($P, $X, {algorithms:[...,'none',...]},...)
+  - id: javascript.jwt-simple.security.jwt-simple-noverify.jwt-simple-noverify
+    message: Detected the decoding of a JWT token without a verify step. JWT tokens
+      must be verified before use, otherwise the token's integrity is unknown.
+      This means a malicious actor could forge a JWT token with any claims. Set
+      'verify' to `true` before using the token.
+    severity: ERROR
+    metadata:
+      owasp:
+        - A05:2021 - Security Misconfiguration
+        - A07:2021 - Identification and Authentication Failures
+      cwe:
+        - "CWE-287: Improper Authentication"
+        - "CWE-345: Insufficient Verification of Data Authenticity"
+        - "CWE-347: Improper Verification of Cryptographic Signature"
+      category: security
+      subcategory:
+        - vuln
+      technology:
+        - jwt-simple
+        - jwt
+      confidence: HIGH
+      likelihood: MEDIUM
+      impact: HIGH
+      references:
+        - https://www.npmjs.com/package/jwt-simple
+        - https://cwe.mitre.org/data/definitions/287
+        - https://cwe.mitre.org/data/definitions/345
+        - https://cwe.mitre.org/data/definitions/347
+    languages:
+      - javascript
+      - typescript
+    patterns:
+      - pattern-inside: |
+          $JWT = require('jwt-simple');
+          ...
+      - pattern: $JWT.decode($TOKEN, $SECRET, $NOVERIFY, ...)
+      - metavariable-pattern:
+          metavariable: $NOVERIFY
+          patterns:
+            - pattern-either:
+                - pattern: |
+                    true
+                - pattern: |
+                    "..."
+  - id: javascript.lang.security.audit.code-string-concat.code-string-concat
+    message: Found data from an Express or Next web request flowing to `eval`. If
+      this data is user-controllable this can lead to execution of arbitrary
+      system commands in the context of your application process. Avoid `eval`
+      whenever possible.
+    options:
+      interfile: true
+    metadata:
+      interfile: true
+      confidence: HIGH
+      owasp:
+        - A03:2021 - Injection
+      cwe:
+        - "CWE-95: Improper Neutralization of Directives in Dynamically
+          Evaluated Code ('Eval Injection')"
+      references:
+        - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/eval
+        - https://nodejs.org/api/child_process.html#child_processexeccommand-options-callback
+        - https://www.stackhawk.com/blog/nodejs-command-injection-examples-and-prevention/
+        - https://ckarande.gitbooks.io/owasp-nodegoat-tutorial/content/tutorial/a1_-_server_side_js_injection.html
+      category: security
+      technology:
+        - node.js
+        - Express
+        - Next.js
+      subcategory:
+        - vuln
+      likelihood: MEDIUM
+      impact: MEDIUM
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: function ... ($REQ, $RES) {...}
+                  - pattern-inside: function ... ($REQ, $RES, $NEXT) {...}
+                  - patterns:
+                      - pattern-either:
+                          - pattern-inside: $APP.$METHOD(..., function $FUNC($REQ, $RES) {...})
+                          - pattern-inside: $APP.$METHOD(..., function $FUNC($REQ, $RES, $NEXT) {...})
+                      - metavariable-regex:
+                          metavariable: $METHOD
+                          regex: ^(get|post|put|head|delete|options)$
+              - pattern-either:
+                  - pattern: $REQ.query
+                  - pattern: $REQ.body
+                  - pattern: $REQ.params
+                  - pattern: $REQ.cookies
+                  - pattern: $REQ.headers
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      import { ...,$IMPORT,... } from 'next/router'
+                      ...
+                  - pattern-inside: |
+                      import $IMPORT from 'next/router';
+                      ...
+              - pattern-either:
+                  - patterns:
+                      - pattern-inside: |
+                          $ROUTER = $IMPORT()
+                          ...
+                      - pattern-either:
+                          - pattern-inside: |
+                              const { ...,$PROPS,... } = $ROUTER.query
+                              ...
+                          - pattern-inside: |
+                              var { ...,$PROPS,... } = $ROUTER.query
+                              ...
+                          - pattern-inside: |
+                              let { ...,$PROPS,... } = $ROUTER.query
+                              ...
+                      - focus-metavariable: $PROPS
+                  - patterns:
+                      - pattern-inside: |
+                          $ROUTER = $IMPORT()
+                          ...
+                      - pattern: |
+                          $ROUTER.query.$VALUE
+                  - patterns:
+                      - pattern: $IMPORT().query.$VALUE
+    pattern-sinks:
+      - patterns:
+          - pattern: |
+              eval(...)
+  - id: javascript.lang.security.audit.sqli.node-knex-sqli.node-knex-sqli
+    message: "Detected SQL statement that is tainted by `$REQ` object. This could
+      lead to SQL injection if the variable is user-controlled and not properly
+      sanitized. In order to prevent SQL injection, it is recommended to use
+      parameterized queries or prepared statements. An example of parameterized
+      queries like so: `knex.raw('SELECT $1 from table', [userinput])` can help
+      prevent SQLi."
+    metadata:
+      confidence: MEDIUM
+      references:
+        - https://knexjs.org/#Builder-fromRaw
+        - https://knexjs.org/#Builder-whereRaw
+        - https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+      category: security
+      owasp:
+        - A01:2017 - Injection
+        - A03:2021 - Injection
+      cwe:
+        - "CWE-89: Improper Neutralization of Special Elements used in an SQL
+          Command ('SQL Injection')"
+      technology:
+        - express
+        - nodejs
+        - knex
+      license: Commons Clause License Condition v1.0[LGPL-2.1-only]
+      cwe2022-top25: true
+      cwe2021-top25: true
+      subcategory:
+        - vuln
+      likelihood: HIGH
+      impact: MEDIUM
+    languages:
+      - javascript
+      - typescript
+    severity: WARNING
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: function ... ($REQ, $RES) {...}
+              - pattern-inside: function ... ($REQ, $RES, $NEXT) {...}
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: $APP.$METHOD(..., function $FUNC($REQ, $RES) {...})
+                      - pattern-inside: $APP.$METHOD(..., function $FUNC($REQ, $RES, $NEXT) {...})
+                  - metavariable-regex:
+                      metavariable: $METHOD
+                      regex: ^(get|post|put|head|delete|options)
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.cookies
+              - pattern: $REQ.headers
+              - pattern: $REQ.files.$ANYTHING.data.toString('utf8')
+              - pattern: $REQ.files.$ANYTHING['data'].toString('utf8')
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  ({ $REQ }: Request,$RES: Response, $NEXT: NextFunction) =>
+                  {...}
+              - pattern-inside: |
+                  ({ $REQ }: Request,$RES: Response) => {...}
+          - focus-metavariable: $REQ
+          - pattern-either:
+              - pattern: params
+              - pattern: query
+              - pattern: cookies
+              - pattern: headers
+              - pattern: body
+              - pattern: files.$ANYTHING.data.toString('utf8')
+              - pattern: files.$ANYTHING['data'].toString('utf8')
+    pattern-sinks:
+      - patterns:
+          - focus-metavariable: $QUERY
+          - pattern-either:
+              - pattern-inside: $KNEX.fromRaw($QUERY, ...)
+              - pattern-inside: $KNEX.whereRaw($QUERY, ...)
+              - pattern-inside: $KNEX.raw($QUERY, ...)
+          - pattern-either:
+              - pattern-inside: |
+                  require('knex')
+                  ...
+              - pattern-inside: |
+                  import 'knex'
+                  ...
+    pattern-sanitizers:
+      - patterns:
+          - pattern: parseInt(...)
+  - id: javascript.lang.security.detect-eval-with-expression.detect-eval-with-expression
+    message: Detected use of dynamic execution of JavaScript which may come from
+      user-input, which can lead to Cross-Site-Scripting (XSS). Where possible
+      avoid including user-input in functions which dynamically execute
+      user-input.
+    metadata:
+      cwe:
+        - "CWE-95: Improper Neutralization of Directives in Dynamically
+          Evaluated Code ('Eval Injection')"
+      owasp:
+        - A03:2021 - Injection
+      source-rule-url: https://github.com/nodesecurity/eslint-plugin-security/blob/master/rules/detect-eval-with-expression.js
+      references:
+        - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/eval#never_use_eval!
+      category: security
+      technology:
+        - javascript
+      subcategory:
+        - vuln
+      likelihood: MEDIUM
+      impact: MEDIUM
+      confidence: MEDIUM
+    languages:
+      - javascript
+      - typescript
+    severity: WARNING
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: >
+                  $PROP = new URLSearchParams($WINDOW. ...
+                  .location.search).get('...')
+                    ...
+              - pattern-inside: |
+                  $PROP = new URLSearchParams(location.search).get('...')
+                    ...
+              - pattern-inside: >
+                  $PROP = new URLSearchParams($WINDOW. ...
+                  .location.hash.substring(1)).get('...')
+                    ...
+              - pattern-inside: >
+                  $PROP = new
+                  URLSearchParams(location.hash.substring(1)).get('...')
+                    ...
+          - focus-metavariable: $PROP
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $PROPS = new URLSearchParams($WINDOW. ... .location.search)
+                    ...
+              - pattern-inside: |
+                  $PROPS = new URLSearchParams(location.search)
+                    ...
+              - pattern-inside: |
+                  $PROPS = new
+                  URLSearchParams($WINDOW. ... .location.hash.substring(1))
+                    ...
+              - pattern-inside: |
+                  $PROPS = new URLSearchParams(location.hash.substring(1))
+                  ...
+          - pattern: $PROPS.get('...')
+          - focus-metavariable: $PROPS
+      - patterns:
+          - pattern-either:
+              - pattern: location.href
+              - pattern: location.hash
+              - pattern: location.search
+              - pattern: $WINDOW. ... .location.href
+              - pattern: $WINDOW. ... .location.hash
+              - pattern: $WINDOW. ... .location.search
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: eval(<... $SINK ...>)
+              - pattern: window.eval(<... $SINK ...>)
+              - pattern: new Function(<... $SINK ...>)
+              - pattern: new Function(<... $SINK ...>)(...)
+              - pattern: setTimeout(<... $SINK ...>,...)
+              - pattern: setInterval(<... $SINK ...>,...)
+          - focus-metavariable: $SINK
+    pattern-sanitizers:
+      - patterns:
+          - pattern-either:
+              - pattern: location.href = $FUNC(...)
+              - pattern: location.hash = $FUNC(...)
+              - pattern: location.search = $FUNC(...)
+              - pattern: $WINDOW. ... .location.href = $FUNC(...)
+              - pattern: $WINDOW. ... .location.hash = $FUNC(...)
+              - pattern: $WINDOW. ... .location.search = $FUNC(...)
+  - id: javascript.node-crypto.security.aead-no-final.aead-no-final
+    message: The 'final' call of a Decipher object checks the authentication tag in
+      a mode for authenticated encryption. Failing to call 'final' will
+      invalidate all integrity guarantees of the released ciphertext.
+    metadata:
+      cwe:
+        - "CWE-310: CWE CATEGORY: Cryptographic Issues"
+      owasp:
+        - A02:2021 - Cryptographic Failures
+      category: security
+      subcategory:
+        - vuln
+      technology:
+        - node-crypto
+      likelihood: HIGH
+      impact: MEDIUM
+      confidence: HIGH
+      references:
+        - https://nodejs.org/api/crypto.html#deciphersetauthtagbuffer-encoding
+        - https://owasp.org/Top10/A02_2021-Cryptographic_Failures/
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    patterns:
+      - pattern: |
+          $DECIPHER = $CRYPTO.createDecipheriv('$ALGO', ...)
+          ...
+          $DECIPHER.update(...)
+      - pattern-not-inside: |
+          $DECIPHER = $CRYPTO.createDecipheriv('$ALGO', ...)
+          ...
+          $DECIPHER.final(...)
+      - metavariable-regex:
+          metavariable: $ALGO
+          regex: .*(-gcm|-ccm|-ocb|chacha20-poly1305)$
+  - id: javascript.node-crypto.security.create-de-cipher-no-iv.create-de-cipher-no-iv
+    message: The deprecated functions 'createCipher' and 'createDecipher' generate
+      the same initialization vector every time. For counter modes such as CTR,
+      GCM, or CCM this leads to break of both confidentiality and integrity, if
+      the key is used more than once. Other modes are still affected in their
+      strength, though they're not completely broken. Use 'createCipheriv' or
+      'createDecipheriv' instead.
+    metadata:
+      cwe:
+        - "CWE-1204: Generation of Weak Initialization Vector (IV)"
+      category: security
+      subcategory:
+        - vuln
+      technology:
+        - node-crypto
+      likelihood: HIGH
+      impact: MEDIUM
+      confidence: HIGH
+      references:
+        - https://nodejs.org/api/crypto.html#cryptocreatecipheralgorithm-password-options
+        - https://nodejs.org/api/crypto.html#cryptocreatedecipheralgorithm-password-options
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $CRYPTO.createCipher(...)
+          - pattern: |
+              $CRYPTO.createDecipher(...)
+  - id: javascript.node-crypto.security.gcm-no-tag-length.gcm-no-tag-length
+    message: The call to 'createDecipheriv' with the Galois Counter Mode (GCM) mode
+      of operation is missing an expected authentication tag length. If the
+      expected authentication tag length is not specified or otherwise checked,
+      the application might be tricked into verifying a shorter-than-expected
+      authentication tag. This can be abused by an attacker to spoof ciphertexts
+      or recover the implicit authentication key of GCM, allowing arbitrary
+      forgeries.
+    metadata:
+      cwe:
+        - "CWE-310: CWE CATEGORY: Cryptographic Issues"
+      owasp:
+        - A02:2021 - Cryptographic Failures
+      category: security
+      subcategory:
+        - vuln
+      technology:
+        - node-crypto
+      likelihood: MEDIUM
+      impact: MEDIUM
+      confidence: MEDIUM
+      references:
+        - https://www.securesystems.de/blog/forging_ciphertexts_under_Galois_Counter_Mode_for_the_Node_js_crypto_module/
+        - https://nodejs.org/api/crypto.html#cryptocreatedecipherivalgorithm-key-iv-options
+        - https://owasp.org/Top10/A02_2021-Cryptographic_Failures/
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    patterns:
+      - pattern: |
+          $CRYPTO.createDecipheriv('$ALGO', $KEY, $IV)
+      - metavariable-regex:
+          metavariable: $ALGO
+          regex: .*(-gcm)$
+  - id: javascript.passport-jwt.security.passport-hardcode.hardcoded-passport-secret
+    message: A hard-coded credential was detected. It is not recommended to store
+      credentials in source-code, as this risks secrets being leaked and used by
+      either an internal or external malicious adversary. It is recommended to
+      use environment variables to securely provide credentials or retrieve
+      credentials from a secure vault or HSM (Hardware Security Module).
+    metadata:
+      cwe:
+        - "CWE-798: Use of Hard-coded Credentials"
+      references:
+        - https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+      owasp:
+        - A07:2021 - Identification and Authentication Failures
+      asvs:
+        section: "V3: Session Management Verification Requirements"
+        control_id: 3.5.2 Static API keys or secret
+        control_url: https://github.com/OWASP/ASVS/blob/master/4.0/en/0x12-V3-Session-management.md#v35-token-based-session-management
+        version: "4"
+      category: security
+      technology:
+        - jwt
+        - nodejs
+        - secrets
+      cwe2022-top25: true
+      cwe2021-top25: true
+      subcategory:
+        - vuln
+      likelihood: HIGH
+      impact: MEDIUM
+      confidence: HIGH
+    languages:
+      - javascript
+      - typescript
+    severity: WARNING
+    mode: taint
+    pattern-sources:
+      - by-side-effect: true
+        patterns:
+          - pattern-either:
+              - pattern: |
+                  {..., clientSecret: "...", ...}
+              - pattern: |
+                  {..., secretOrKey: "...", ...}
+              - pattern: |
+                  {..., consumerSecret: "...", ...}
+              - patterns:
+                  - pattern-inside: |
+                      $OBJ = {}
+                      ...
+                  - pattern-either:
+                      - pattern: |
+                          $OBJ.clientSecret = "..."
+                      - pattern: |
+                          $OBJ.secretOrKey = "..."
+                      - pattern: |
+                          $OBJ.consumerSecret = "..."
+                  - pattern: $OBJ
+              - patterns:
+                  - pattern-inside: |
+                      $SECRET = '...'
+                      ...
+                  - pattern-either:
+                      - pattern: |
+                          {..., clientSecret: $SECRET, ...}
+                      - pattern: |
+                          {..., secretOrKey: $SECRET, ...}
+                      - pattern: |
+                          {..., consumerSecret: $SECRET, ...}
+              - patterns:
+                  - pattern-inside: |
+                      $SECRET = '...'
+                      ...
+                  - pattern-either:
+                      - pattern-inside: |
+                          $VALUE = {..., clientSecret: $SECRET, ...}
+                          ...
+                      - pattern-inside: |
+                          $VALUE = {..., secretOrKey: $SECRET, ...}
+                          ...
+                      - pattern-inside: |
+                          $VALUE = {..., consumerSecret: $SECRET, ...}
+                          ...
+                  - pattern: $VALUE
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $F = require("$I").Strategy
+                  ...
+              - pattern-inside: |
+                  $F = require("$I")
+                  ...
+              - pattern-inside: |
+                  import { $STRAT as $F } from '$I'
+                  ...
+              - pattern-inside: |
+                  import $F from '$I'
+                  ...
+          - metavariable-regex:
+              metavariable: $I
+              regex: (passport-.*)
+          - pattern-inside: |
+              new $F($VALUE,...)
+          - focus-metavariable: $VALUE
+  - id: problem-based-packs.insecure-transport.js-node.bypass-tls-verification.bypass-tls-verification
+    message: Checks for setting the environment variable
+      NODE_TLS_REJECT_UNAUTHORIZED to 0, which disables TLS verification. This
+      should only be used for debugging purposes. Setting the option
+      rejectUnauthorized to false bypasses verification against the list of
+      trusted CAs, which also leads to insecure transport. These options lead to
+      vulnerability to MTM attacks, and should not be used.
+    severity: WARNING
+    metadata:
+      likelihood: MEDIUM
+      impact: MEDIUM
+      confidence: MEDIUM
+      category: security
+      cwe: "CWE-319: Cleartext Transmission of Sensitive Information"
+      owasp: A03:2017 - Sensitive Data Exposure
+      references:
+        - https://nodejs.org/api/https.html#https_https_request_options_callback
+        - https://stackoverflow.com/questions/20433287/node-js-request-cert-has-expired#answer-29397100
+      subcategory:
+        - vuln
+      technology:
+        - node.js
+      vulnerability: Insecure Transport
+    languages:
+      - javascript
+      - typescript
+    pattern-either:
+      - pattern: |
+          process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = 0;
+      - pattern: |
+          {rejectUnauthorized:false}
+  - id: problem-based-packs.insecure-transport.js-node.disallow-old-tls-versions1.disallow-old-tls-versions1
+    message: Detects direct creations of $HTTPS servers that don't disallow SSL v2,
+      SSL v3, and TLS v1. These protocols are deprecated due to POODLE, man in
+      the middle attacks, and other vulnerabilities.
+    severity: WARNING
+    metadata:
+      likelihood: MEDIUM
+      impact: MEDIUM
+      confidence: MEDIUM
+      category: security
+      cwe: "CWE-319: Cleartext Transmission of Sensitive Information"
+      owasp: A03:2017 - Sensitive Data Exposure
+      references:
+        - https://us-cert.cisa.gov/ncas/alerts/TA14-290A
+        - https://stackoverflow.com/questions/40434934/how-to-disable-the-ssl-3-0-and-tls-1-0-in-nodejs
+        - https://nodejs.org/api/https.html#https_https_createserver_options_requestlistener
+      subcategory:
+        - vuln
+      technology:
+        - node.js
+      vulnerability: Insecure Transport
+    languages:
+      - javascript
+      - typescript
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              $CONST = require('crypto');
+              ...
+          - pattern-inside: |
+              $CONST = require('constants');
+              ...
+      - pattern-inside: |
+          $HTTPS = require('https');
+          ...
+      - pattern: |
+          $HTTPS.createServer(...).$FUNC(...);
+      - pattern-not: >
+          $HTTPS.createServer({secureOptions: $CONST.SSL_OP_NO_TLSv1 |
+          $CONST.SSL_OP_NO_SSLv3 | $CONST.SSL_OP_NO_SSLv2 }, ...).$FUNC(...);
+      - pattern-not: >
+          $HTTPS.createServer({secureOptions: $CONST.SSL_OP_NO_TLSv1 |
+          $CONST.SSL_OP_NO_SSLv2 |$CONST.SSL_OP_NO_SSLv3 }, ...).$FUNC(...);
+      - pattern-not: >
+          $HTTPS.createServer({secureOptions: $CONST.SSL_OP_NO_SSLv2
+          |$CONST.SSL_OP_NO_SSLv3 |$CONST.SSL_OP_NO_TLSv1 }, ...).$FUNC(...);
+      - pattern-not: >
+          $HTTPS.createServer({secureOptions: $CONST.SSL_OP_NO_SSLv2
+          |$CONST.SSL_OP_NO_TLSv1 | $CONST.SSL_OP_NO_SSLv3}, ...).$FUNC(...);
+      - pattern-not: >
+          $HTTPS.createServer({secureOptions:$CONST.SSL_OP_NO_SSLv3 |
+          $CONST.SSL_OP_NO_SSLv2 |$CONST.SSL_OP_NO_TLSv1}, ...).$FUNC(...);
+      - pattern-not: >
+          $HTTPS.createServer({secureOptions:$CONST.SSL_OP_NO_SSLv3 |
+          $CONST.SSL_OP_NO_TLSv1| $CONST.SSL_OP_NO_SSLv2}, ...).$FUNC(...);
+  - id: problem-based-packs.insecure-transport.js-node.disallow-old-tls-versions2.disallow-old-tls-versions2
+    message: Detects creations of $HTTPS servers from option objects that don't
+      disallow SSL v2, SSL v3, and TLS v1. These protocols are deprecated due to
+      POODLE, man in the middle attacks, and other vulnerabilities.
+    severity: WARNING
+    metadata:
+      likelihood: MEDIUM
+      impact: MEDIUM
+      confidence: MEDIUM
+      category: security
+      cwe: "CWE-319: Cleartext Transmission of Sensitive Information"
+      owasp: A03:2017 - Sensitive Data Exposure
+      references:
+        - https://us-cert.cisa.gov/ncas/alerts/TA14-290A
+        - https://stackoverflow.com/questions/40434934/how-to-disable-the-ssl-3-0-and-tls-1-0-in-nodejs
+        - https://nodejs.org/api/https.html#https_https_createserver_options_requestlistener
+      subcategory:
+        - vuln
+      technology:
+        - node.js
+      vulnerability: Insecure Transport
+    languages:
+      - javascript
+      - typescript
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              $CONST = require('crypto');
+              ...
+          - pattern-inside: |
+              $CONST = require('constants');
+              ...
+      - pattern-inside: |
+          $HTTPS = require('https');
+          ...
+      - pattern: |
+          $OPTIONS = {};
+          ...
+          $HTTPS.createServer($OPTIONS, ...);
+      - pattern-not: >
+          $OPTIONS = {secureOptions: $CONST.SSL_OP_NO_TLSv1 |
+          $CONST.SSL_OP_NO_SSLv3 | $CONST.SSL_OP_NO_SSLv2};
+
+          ...
+
+          $HTTPS.createServer($OPTIONS, ...);
+      - pattern-not: >
+          $OPTIONS = {secureOptions: $CONST.SSL_OP_NO_TLSv1 |
+          $CONST.SSL_OP_NO_SSLv2 | $CONST.SSL_OP_NO_SSLv3};
+
+          ...
+
+          $HTTPS.createServer($OPTIONS, ...);
+      - pattern-not: >
+          $OPTIONS = {secureOptions: $CONST.SSL_OP_NO_SSLv2  |
+          $CONST.SSL_OP_NO_TLSv1 | $CONST.SSL_OP_NO_SSLv3};
+
+          ...
+
+          $HTTPS.createServer($OPTIONS, ...);
+      - pattern-not: >
+          $OPTIONS = {secureOptions: $CONST.SSL_OP_NO_SSLv2 |
+          $CONST.SSL_OP_NO_SSLv3 | $CONST.SSL_OP_NO_TLSv1};
+
+          ...
+
+          $HTTPS.createServer($OPTIONS, ...);
+      - pattern-not: >
+          $OPTIONS = {secureOptions: $CONST.SSL_OP_NO_SSLv3 |
+          $CONST.SSL_OP_NO_SSLv2 | $CONST.SSL_OP_NO_TLSv1};
+
+          ...
+
+          $HTTPS.createServer($OPTIONS, ...);
+      - pattern-not: >
+          $OPTIONS = {secureOptions: $CONST.SSL_OP_NO_SSLv3 |
+          $CONST.SSL_OP_NO_TLSv1 | $CONST.SSL_OP_NO_SSLv2};
+
+          ...
+
+          $HTTPS.createServer($OPTIONS, ...);
+  - id: problem-based-packs.insecure-transport.js-node.ftp-request.ftp-request
+    message: 'Checks for lack of usage of the "secure: true" option when sending ftp
+      requests through the nodejs ftp module. This leads to unencrypted traffic
+      being sent to the ftp server. There are other options such as "implicit"
+      that still does not encrypt all traffic. ftp is the most utilized npm ftp
+      module.'
+    severity: WARNING
+    metadata:
+      likelihood: MEDIUM
+      impact: MEDIUM
+      confidence: MEDIUM
+      category: security
+      cwe: "CWE-319: Cleartext Transmission of Sensitive Information"
+      owasp: A03:2017 - Sensitive Data Exposure
+      references:
+        - https://www.npmjs.com/package/ftp
+        - https://openbase.io/js/ftp
+      subcategory:
+        - vuln
+      technology:
+        - node.js
+      vulnerability: Insecure Transport
+    languages:
+      - javascript
+      - typescript
+    patterns:
+      - pattern-inside: |
+          $X = require('ftp');
+          ...
+          $C = new $X();
+          ...
+      - pattern-not-inside: |
+          $OPTIONS = {secure: true};
+          ...
+      - pattern: |
+          $C.connect($OPTIONS,...);
+      - pattern-not: |
+          $C.connect({...,secure: true});
+  - id: problem-based-packs.insecure-transport.js-node.http-request.http-request
+    message: Checks for requests sent to http:// URLs. This is dangerous as the
+      server is attempting to connect to a website that does not encrypt traffic
+      with TLS. Instead, only send requests to https:// URLs.
+    severity: WARNING
+    metadata:
+      likelihood: MEDIUM
+      impact: MEDIUM
+      confidence: MEDIUM
+      category: security
+      cwe: "CWE-319: Cleartext Transmission of Sensitive Information"
+      owasp: A03:2017 - Sensitive Data Exposure
+      references:
+        - https://nodejs.org/api/http.html#http_http_request_options_callback
+      subcategory:
+        - vuln
+      technology:
+        - node.js
+      vulnerability: Insecure Transport
+    languages:
+      - javascript
+    patterns:
+      - pattern-inside: |
+          $HTTP = require('http');
+          ...
+      - pattern-either:
+          - pattern: |
+              $HTTP.request("=~/http://.*/",...);
+          - pattern: |
+              $HTTP.get("=~/http://.*/", ...)
+          - pattern: |
+              $VAR = new URL("=~/http://.*/");
+              ...
+              $HTTP.request($VAR, ...);
+          - pattern: |
+              $VAR = {...,hostname: "..."};
+              ...
+              $HTTP.request(..., $VAR, ...);
+          - pattern: |
+              $HTTP.request(..., {...,hostname: "..."}, ...);
+      - pattern-not: |
+          $VAR = {...,protocol: "https"};
+          ...
+          $HTTP.request(..., $VAR, ...);
+      - pattern-not: |
+          $HTTP.request(..., {...,protocol: "https"}, ...);
+  - id: problem-based-packs.insecure-transport.js-node.rest-http-client-support.rest-http-client-support
+    message: Checks for requests to http (unencrypted) sites using some of node js's
+      most popular REST/HTTP libraries, including node-rest-client, axios, and
+      got.
+    severity: WARNING
+    metadata:
+      likelihood: MEDIUM
+      impact: MEDIUM
+      confidence: MEDIUM
+      category: security
+      cwe: "CWE-319: Cleartext Transmission of Sensitive Information"
+      owasp: A03:2017 - Sensitive Data Exposure
+      references:
+        - https://www.npmjs.com/package/axios
+        - https://www.npmjs.com/package/got
+        - https://www.npmjs.com/package/node-rest-client
+      subcategory:
+        - vuln
+      technology:
+        - node.js
+      vulnerability: Insecure Transport
+    languages:
+      - javascript
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              $CLIENT = require('node-rest-client').Client;
+              ...
+              $C = new $CLIENT();
+              ...
+          - pattern-inside: |
+              $C = require('axios');
+              ...
+          - pattern-inside: |
+              $C = require('got');
+              ...
+      - pattern-either:
+          - pattern: |
+              $C.$REQ("=~/http://.*/", ...)
+          - pattern: |
+              $C("=~/http://.*/", ...)
+          - pattern: |
+              $C({...,url: "=~/http://.*/"})
+          - pattern: |
+              $C.$REQ({...,url: "=~/http://.*/"})
+  - id: problem-based-packs.insecure-transport.js-node.telnet-request.telnet-request
+    message: Checks for creation of telnet servers or attempts to connect through
+      telnet. This is insecure as the telnet protocol supports no encryption,
+      and data passes through unencrypted.
+    severity: WARNING
+    metadata:
+      likelihood: MEDIUM
+      impact: MEDIUM
+      confidence: MEDIUM
+      category: security
+      cwe: "CWE-319: Cleartext Transmission of Sensitive Information"
+      owasp: A03:2017 - Sensitive Data Exposure
+      references:
+        - https://www.npmjs.com/package/telnet
+        - https://www.npmjs.com/package/telnet-client
+      subcategory:
+        - vuln
+      technology:
+        - node.js
+      vulnerability: Insecure Transport
+    languages:
+      - javascript
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              $TEL = require('telnet-client');
+              ...
+              $SERVER = new $TEL();
+              ...
+          - pattern-inside: |
+              $SERVER = require('telnet');
+              ...
+      - pattern-either:
+          - pattern: |
+              $SERVER.on(...)
+          - pattern: |
+              $SERVER.connect(...)
+          - pattern: |
+              $SERVER.createServer(...)
